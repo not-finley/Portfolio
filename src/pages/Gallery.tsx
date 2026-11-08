@@ -162,9 +162,7 @@ const Gallery = () => {
             <h1 className="text-4xl md:text-6xl font-extrabold text-white tracking-tight mb-3">
               Gallery <span className="text-blue-500 font-light">&</span> Visuals
             </h1>
-            <p className="text-slate-400 max-w-xl text-base leading-relaxed">
-              Exhibiting digital 3D renders alongside high-resolution photography. Captured with precision, rendered with intent.
-            </p>
+           
           </div>
 
           {/* Categories Tab */}
