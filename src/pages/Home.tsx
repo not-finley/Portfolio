@@ -3,6 +3,7 @@ import { motion, useMotionValue, useTransform } from "framer-motion"
 import { Link as ScrollLink } from 'react-scroll';
 import { Link as RouterLink } from 'react-router-dom'; 
 import logo from '/FinleyLogo.svg';
+import HeroBackground from '../components/HeroBackground';
 
 const Home = () => {
     // Set up motion coordinates to track cursor position over the logo
@@ -45,6 +46,9 @@ const Home = () => {
 
     return (
         <div id="home" className="home min-h-screen flex items-center justify-center relative overflow-hidden bg-slate-950 px-6 py-12">
+            {/* Interactive background: drifting points that react to the cursor */}
+            <HeroBackground />
+
             {/* Ambient Background Glow Nodes */}
             <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none" />
             <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-96 h-96 bg-purple-500/10 rounded-full blur-[120px] pointer-events-none" />
