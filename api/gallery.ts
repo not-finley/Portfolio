@@ -1,8 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET');
+  // Same-origin only: the site calls this itself, so no CORS headers are sent.
 
   const IMMICH_BASE_URL = process.env.IMMICH_BASE_URL || 'https://immich.finleyharrison.ca';
   const apiKey = process.env.IMMICH_API_KEY;

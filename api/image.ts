@@ -1,15 +1,27 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET');
+  // The site calls this from its own origin, so no CORS headers are needed. Leaving them off stops other sites
+  // from using this proxy (and its API key) to pull images.
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
 
   const IMMICH_BASE_URL = process.env.IMMICH_BASE_URL || 'https://immich.finleyharrison.ca';
   const apiKey = process.env.IMMICH_API_KEY;
   const { id, size } = req.query;
 
-  if (!apiKey || !id) {
-    return res.status(400).json({ error: "Missing asset ID or API key" });
+  if (!apiKey) {
+    return res.status(500).json({ error: "Image proxy is not configured" });
+  }
+
+  // The id is placed into the Immich URL together with the API key, so it must be exactly an asset UUID.
+  // Anything else (such as "../users/me") could reach other Immich endpoints with that key.
+  if (typeof id !== 'string' || !UUID_PATTERN.test(id)) {
+    return res.status(400).json({ error: "Invalid asset ID" });
   }
 
   const thumbSize = size === 'original' ? 'original' : 'preview';
@@ -35,7 +47,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Stream the image binary data back to the browser
     const buffer = Buffer.from(await imageRes.arrayBuffer());
     return res.status(200).send(buffer);
-  } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+  } catch (error) {
+    console.error('Immich image fetch failed:', error);
+    return res.status(502).json({ error: "Failed to fetch image" });
   }
 }
