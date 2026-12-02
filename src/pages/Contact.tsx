@@ -2,6 +2,7 @@ import { FormEvent, useState } from "react";
 import emailjs from '@emailjs/browser';
 import { BounceLoading } from 'respinner';
 import { Slide, ToastContainer, toast } from 'react-toastify';
+import { buttonPrimary } from '../components/buttonStyles';
 
 const Contact = () => {
     const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -56,23 +57,32 @@ const Contact = () => {
                 </p>
                 
                 <form className="space-y-4 text-left" onSubmit={sendEmail}>
+                    <label htmlFor="contact-name" className="sr-only">Your name</label>
                     <input
+                        id="contact-name"
                         type="text"
                         name="user_name"
+                        autoComplete="name"
+                        required
                         placeholder="Your Name"
-                        className="w-full p-4 border border-slate-800 rounded-xl bg-slate-950 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+                        className="w-full p-4 border border-slate-800 rounded-xl bg-slate-950 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus-visible:ring-1 focus-visible:ring-indigo-500 transition-colors"
                     />
+                    <label htmlFor="contact-email" className="sr-only">Your email</label>
                     <input
+                        id="contact-email"
                         type="email"
                         name="user_email"
+                        autoComplete="email"
                         placeholder="Your Email"
-                        className="w-full p-4 border border-slate-800 rounded-xl bg-slate-950 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+                        className="w-full p-4 border border-slate-800 rounded-xl bg-slate-950 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus-visible:ring-1 focus-visible:ring-indigo-500 transition-colors"
                         required
                     />
+                    <label htmlFor="contact-message" className="sr-only">Your message</label>
                     <textarea
+                        id="contact-message"
                         name="message"
                         placeholder="Your Message"
-                        className="w-full p-4 border border-slate-800 rounded-xl bg-slate-950 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors"
+                        className="w-full p-4 border border-slate-800 rounded-xl bg-slate-950 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus-visible:ring-1 focus-visible:ring-indigo-500 transition-colors"
                         rows={5}
                         required
                     ></textarea>
@@ -80,7 +90,7 @@ const Contact = () => {
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full inline-flex items-center justify-center bg-indigo-600 text-white font-medium px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-600/10 hover:bg-indigo-500 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transform active:scale-98"
+                        className={`${buttonPrimary} w-full cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                         {isSubmitting ? <BounceLoading gap={5} height={20} fill="white"/> : 'Send Message'}
                     </button>

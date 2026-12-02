@@ -4,6 +4,7 @@ import { Link } from 'react-scroll';
 
 import MyHeadshot from '/assets/images/about_headshot.jpg';
 import logo from '/FinleyLogo.svg';
+import { buttonPrimary } from '../components/buttonStyles';
 
 const About = () => {
     const sectionRef = useRef<HTMLDivElement>(null);
@@ -196,9 +197,9 @@ const About = () => {
                                 spy={true} 
                                 smooth={true} 
                                 duration={500}
-                                className="cursor-pointer inline-flex items-center justify-center bg-indigo-600 text-white font-medium px-8 py-3.5 rounded-xl hover:bg-indigo-500 hover:text-white transition-all shadow-lg shadow-indigo-600/20"
+                                className={`${buttonPrimary} cursor-pointer`}
                             >
-                                Let's Chat!
+                                Let's chat
                             </Link>
                         </motion.div>
                     </motion.div>

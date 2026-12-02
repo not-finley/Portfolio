@@ -3,7 +3,9 @@ import { motion, useMotionValue, useTransform } from "framer-motion"
 import { Link as ScrollLink } from 'react-scroll';
 import { Link as RouterLink } from 'react-router-dom'; 
 import logo from '/FinleyLogo.svg';
+import { FaArrowDown, FaArrowRight, FaDownload } from 'react-icons/fa6';
 import HeroBackground from '../components/HeroBackground';
+import { buttonGhost, buttonPrimary, buttonSecondary } from '../components/buttonStyles';
 
 const Home = () => {
     // Set up motion coordinates to track cursor position over the logo
@@ -30,13 +32,6 @@ const Home = () => {
         // Smoothly snap back to dead-center alignment when cursor exits bounds
         mouseX.set(0);
         mouseY.set(0);
-    };
-
-    const handleDownload = () => {
-        const link = document.createElement("a");
-        link.href = `/finley's-resume.pdf`;
-        link.download = "finley's_Resume.pdf"; 
-        link.click();
     };
 
     const buttonVariants = {
@@ -121,44 +116,52 @@ const Home = () => {
                         transition={{ duration: 0.8, delay: 0.3, ease: 'easeOut' }}
                         className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4"
                     >
-                        {/* Primary Button */}
                         <motion.div variants={buttonVariants} whileHover="hover" whileTap="tap" className="w-full sm:w-auto">
-                            <ScrollLink 
-                                href='#projects' 
+                            <ScrollLink
+                                href='#projects'
                                 to="projects"
-                                spy={true} 
-                                smooth={true} 
+                                spy={true}
+                                smooth={true}
                                 duration={500}
-                                className="inline-flex items-center justify-center w-full sm:w-auto bg-indigo-600 text-white font-medium px-8 py-3.5 rounded-xl shadow-lg shadow-indigo-600/20 hover:bg-indigo-500 hover:text-white transition-colors cursor-pointer text-center"
+                                offset={-80}
+                                className={`${buttonPrimary} w-full sm:w-auto cursor-pointer`}
                             >
-                                Check Out My Work
+                                View my work
+                                <FaArrowDown size={13} aria-hidden />
                             </ScrollLink>
                         </motion.div>
 
-                        {/* Secondary Button */}
-                        <motion.button
-                            variants={buttonVariants}
-                            whileHover="hover"
-                            whileTap="tap"
-                            onClick={handleDownload} 
-                            className="inline-flex items-center justify-center w-full sm:w-auto bg-indigo-800 text-slate-100 font-medium px-8 py-3.5 rounded-xl shadow-md hover:bg-indigo-500 transition-colors"
-                        >
-                            Download Resume
-                        </motion.button>
-
-                        {/* Outline Button */}
                         <motion.div variants={buttonVariants} whileHover="hover" whileTap="tap" className="w-full sm:w-auto">
-                            <RouterLink 
-                                to="/gallery"
-                                className="inline-flex items-center justify-center w-full sm:w-auto border border-slate-700 bg-slate-900/50 text-slate-300 font-medium px-8 py-3.5 rounded-xl hover:text-white hover:border-slate-500 hover:bg-slate-800/60 transition-all backdrop-blur-sm text-center"
+                            <a
+                                href="/finley's-resume.pdf"
+                                download="Finley_Harrison_Resume.pdf"
+                                className={`${buttonSecondary} w-full sm:w-auto`}
                             >
-                                View Gallery
-                            </RouterLink>
+                                <FaDownload size={13} aria-hidden />
+                                Resume
+                            </a>
                         </motion.div>
+
+                        <RouterLink to="/gallery" className={`${buttonGhost} w-full sm:w-auto`}>
+                            Gallery
+                            <FaArrowRight size={13} aria-hidden />
+                        </RouterLink>
                     </motion.div>
                 </div>
 
             </div>      
+
+            {/* Scroll cue */}
+            <ScrollLink
+                to="about"
+                smooth={true}
+                duration={500}
+                offset={-80}
+                aria-label="Scroll to About"
+                className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 hidden sm:flex h-10 w-10 items-center justify-center rounded-full border border-slate-700 text-slate-400 hover:text-white hover:border-slate-500 transition-colors cursor-pointer animate-bounce"
+            >
+                <FaArrowDown size={13} aria-hidden />
+            </ScrollLink>
         </div>
     )
 }
