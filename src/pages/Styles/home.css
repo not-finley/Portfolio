@@ -4,5 +4,5 @@
 
 
 .home .container {
-    @apply  min-h-screen flex flex-col justify-center items-center text-center lg:flex-row
+    @apply flex flex-col justify-center items-center text-center lg:flex-row
 }

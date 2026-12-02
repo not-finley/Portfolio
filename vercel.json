@@ -1,4 +1,16 @@
 {
+  "redirects": [
+    {
+      "source": "/finley's-resume.pdf",
+      "destination": "/finley-harrison-resume.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/finley%27s-resume.pdf",
+      "destination": "/finley-harrison-resume.pdf",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",
