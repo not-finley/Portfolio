@@ -133,7 +133,7 @@ const Home = () => {
 
                         <motion.div variants={buttonVariants} whileHover="hover" whileTap="tap" className="w-full sm:w-auto">
                             <a
-                                href="/finley's-resume.pdf"
+                                href="/finley-harrison-resume.pdf"
                                 download="Finley_Harrison_Resume.pdf"
                                 className={`${buttonSecondary} w-full sm:w-auto`}
                             >

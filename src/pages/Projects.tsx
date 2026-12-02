@@ -1,6 +1,7 @@
 import React from 'react';
 import { FaGithub } from "react-icons/fa6";
 import { HiSignal } from "react-icons/hi2";
+import { buttonPrimaryCompact, buttonSecondaryCompact } from "../components/buttonStyles";
 import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 
@@ -166,9 +167,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Visit GitHub repository for ${project.title}`}
-                    className="text-slate-400 hover:text-white transition-colors flex items-center gap-2 text-sm font-mono"
+                    className={buttonSecondaryCompact}
                 >
-                    <FaGithub className="size-5" /> Code base
+                    <FaGithub className="size-4" aria-hidden /> Code
                 </a>
                 
                 {project.isActive && (
@@ -177,9 +178,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Visit live demo of ${project.title}`}
-                        className="text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-1.5 text-sm font-mono ml-auto"
+                        className={`${buttonPrimaryCompact} ml-auto`}
                     >
-                        <HiSignal className="size-4 animate-pulse" /> Live Demo
+                        <HiSignal className="size-4 animate-pulse" aria-hidden /> Live demo
                     </a>
                 )}
             </div>
