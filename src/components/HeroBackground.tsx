@@ -22,29 +22,42 @@ export default function HeroBackground() {
 
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         const mouse = { x: -9999, y: -9999, active: false, strength: 0 };
-        let points: Point[] = [];
+        const points: Point[] = [];
         let width = 0;
         let height = 0;
         let raf = 0;
         let onScreen = true;
 
-        const populate = () => {
+        const makePoint = (): Point => {
+            const bx = (Math.random() - 0.5) * 0.35;
+            const by = (Math.random() - 0.5) * 0.35;
+            return { x: Math.random() * width, y: Math.random() * height, vx: bx, vy: by, bx, by, r: 1 + Math.random() * 1.4 };
+        };
+
+        // Keep the points we have when the size changes: slide them with the new size and only add or drop the difference,
+        // so dragging the window edge doesn't make the whole field respawn.
+        const fit = (prevWidth: number, prevHeight: number) => {
+            if (prevWidth > 0 && prevHeight > 0) {
+                for (const p of points) {
+                    p.x = (p.x / prevWidth) * width;
+                    p.y = (p.y / prevHeight) * height;
+                }
+            }
             const count = Math.min(MAX_POINTS, Math.round((width * height) / AREA_PER_POINT));
-            points = Array.from({ length: count }, () => {
-                const bx = (Math.random() - 0.5) * 0.35;
-                const by = (Math.random() - 0.5) * 0.35;
-                return { x: Math.random() * width, y: Math.random() * height, vx: bx, vy: by, bx, by, r: 1 + Math.random() * 1.4 };
-            });
+            if (points.length > count) points.length = count;
+            while (points.length < count) points.push(makePoint());
         };
 
         const resize = () => {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const prevWidth = width;
+            const prevHeight = height;
             width = host.clientWidth;
             height = host.clientHeight;
             canvas.width = Math.round(width * dpr);
             canvas.height = Math.round(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            populate();
+            fit(prevWidth, prevHeight);
             draw();
         };
 
