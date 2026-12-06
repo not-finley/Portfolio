@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useMotionValue } from "framer-motion"; // adjust import to "motion/react" if needed
 import { 
   FaXmark, 
@@ -10,7 +10,7 @@ import {
   FaExpand, 
   FaCompress 
 } from "react-icons/fa6";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 
 // Types
 export interface ExifData {
@@ -29,15 +29,26 @@ export interface MediaItem {
   title: string;
   category: "3d" | "photography";
   exif?: ExifData;
-  aspectRatio?: string; // Optional for masonry layout hints
+  aspectRatio?: string; // "width / height", so each tile holds its space before the image loads
+  takenAt?: string | null;
 }
 
 const Gallery = () => {
   const [filter, setFilter] = useState<"all" | "3d" | "photography">("all");
-  const [selectedImage, setSelectedImage] = useState<MediaItem | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isHighResLoaded, setIsHighResLoaded] = useState(false);
+  const [highResFailed, setHighResFailed] = useState(false);
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
   const [isLoadingGallery, setIsLoadingGallery] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  // The open photo lives in the address (?photo=id), so a photo can be linked to and the back button closes it.
+  const selectedId = searchParams.get("photo");
+  const selectedImage = mediaItems.find((item) => String(item.id) === selectedId) ?? null;
+  const setSelectedImage = (item: MediaItem | null) => setSearchParams(item ? { photo: String(item.id) } : {}, { replace: true });
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: "50%", y: "50%" });
 
@@ -51,16 +62,18 @@ const Gallery = () => {
   }, [pathname]);
 
   const local3DItems: MediaItem[] = [
-    { id: 1, img: "assets/images/ViClay.png", previewImg: "assets/images/ViClay_thumb.jpeg", alt: "3d sculpture of Vi", title: "Vi Clay Sculpt", category: "3d" },
-    { id: 2, img: "assets/images/Vi.png", previewImg: "assets/images/Vi_thumb.jpeg", alt: "Painted 3d sculpture of Vi", title: "Vi Textured Render", category: "3d" },
-    { id: 3, img: "assets/images/Fractal.jpeg", previewImg: "assets/images/Fractal_thumb.jpeg", alt: "3d render of a fractal", title: "Mandelbulb Exploration I", category: "3d" },
-    { id: 4, img: "assets/images/Fractal2.png", previewImg: "assets/images/Fractal2_thumb.jpeg", alt: "3d render of a fractal", title: "Mandelbulb Exploration II", category: "3d" },
-    { id: 5, img: "assets/images/Perfume.png", previewImg: "assets/images/Perfume_thumb.jpeg", alt: "City of Perfume bottles at day", title: "Perfume Metropolis (Day)", category: "3d" },
-    { id: 6, img: "assets/images/Perfume2.png", previewImg: "assets/images/Perfume2_thumb.jpeg", alt: "City of Perfume bottles at night", title: "Perfume Metropolis (Night)", category: "3d" },
+    { id: 1, img: "assets/images/ViClay.png", previewImg: "assets/images/ViClay_thumb.jpeg", aspectRatio: "16 / 9", alt: "3d sculpture of Vi", title: "Vi Clay Sculpt", category: "3d" },
+    { id: 2, img: "assets/images/Vi.png", previewImg: "assets/images/Vi_thumb.jpeg", aspectRatio: "16 / 9", alt: "Painted 3d sculpture of Vi", title: "Vi Textured Render", category: "3d" },
+    { id: 3, img: "assets/images/Fractal.jpeg", previewImg: "assets/images/Fractal_thumb.jpeg", aspectRatio: "1 / 1", alt: "3d render of a fractal", title: "Mandelbulb Exploration I", category: "3d" },
+    { id: 4, img: "assets/images/Fractal2.png", previewImg: "assets/images/Fractal2_thumb.jpeg", aspectRatio: "1 / 1", alt: "3d render of a fractal", title: "Mandelbulb Exploration II", category: "3d" },
+    { id: 5, img: "assets/images/Perfume.png", previewImg: "assets/images/Perfume_thumb.jpeg", aspectRatio: "16 / 9", alt: "City of Perfume bottles at day", title: "Perfume Metropolis (Day)", category: "3d" },
+    { id: 6, img: "assets/images/Perfume2.png", previewImg: "assets/images/Perfume2_thumb.jpeg", aspectRatio: "16 / 9", alt: "City of Perfume bottles at night", title: "Perfume Metropolis (Night)", category: "3d" },
   ];
 
   useEffect(() => {
     const fetchPortfolioFromBackend = async () => {
+      setLoadFailed(false);
+      setIsLoadingGallery(true);
       try {
         const res = await fetch("/api/gallery");
         if (!res.ok) throw new Error(`Failed to load gallery: ${res.status}`);
@@ -68,6 +81,7 @@ const Gallery = () => {
         setMediaItems([...immichPhotos, ...local3DItems]);
       } catch (error) {
         console.error("Error loading portfolio gallery:", error);
+        setLoadFailed(true);
         setMediaItems(local3DItems);
       } finally {
         setIsLoadingGallery(false);
@@ -75,14 +89,34 @@ const Gallery = () => {
     };
 
     fetchPortfolioFromBackend();
-  }, []);
+  }, [reloadKey]);
 
   const filteredItems = mediaItems.filter(
     (item) => filter === "all" || item.category === filter
   );
 
+  // A linked photo that the chosen filter would hide: show everything so it can be stepped through.
+  useEffect(() => {
+    if (selectedImage && filter !== "all" && selectedImage.category !== filter) setFilter("all");
+  }, [selectedImage, filter]);
+
+  // While a photo is open: the page behind stays put, focus moves into the viewer, and goes back to the tile on close.
+  const isOpen = !!selectedImage;
+  useEffect(() => {
+    if (!isOpen) return;
+    openerRef.current = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      openerRef.current?.focus?.();
+    };
+  }, [isOpen]);
+
   useEffect(() => {
     setIsHighResLoaded(false);
+    setHighResFailed(false);
     setIsZoomed(false);
     setZoomOrigin({ x: "50%", y: "50%" });
   }, [selectedImage?.id]);
@@ -131,6 +165,8 @@ const Gallery = () => {
     }
   };
 
+  const position = selectedImage ? filteredItems.findIndex((item) => item.id === selectedImage.id) + 1 : 0;
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!selectedImage) return;
@@ -174,6 +210,7 @@ const Gallery = () => {
                 <button
                   key={cat}
                   onClick={() => setFilter(cat)}
+                  aria-pressed={isActive}
                   className={`px-5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider transition-all duration-200 flex items-center gap-2 whitespace-nowrap ${
                     isActive
                       ? "bg-blue-600 text-white shadow-lg shadow-blue-600/25"
@@ -190,17 +227,29 @@ const Gallery = () => {
           </div>
         </div>
 
+        {loadFailed && !isLoadingGallery && (
+          <div role="status" className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-sm text-slate-300">
+            <span>The photography couldn&apos;t be loaded right now. Only the 3D art is showing.</span>
+            <button onClick={() => setReloadKey((n) => n + 1)} className="font-semibold text-blue-400 hover:text-blue-300 underline underline-offset-2">
+              Try again
+            </button>
+          </div>
+        )}
+
         {/* Gallery Grid (Masonry Columns) */}
         {isLoadingGallery ? (
           <div className="flex flex-col items-center justify-center py-32">
             <div className="w-10 h-10 border-2 border-slate-700 border-t-blue-500 rounded-full animate-spin mb-4" />
             <p className="text-slate-400 text-xs tracking-widest uppercase font-mono">Syncing assets...</p>
           </div>
+        ) : filteredItems.length === 0 ? (
+          <p className="py-24 text-center text-sm text-slate-500">Nothing here yet.</p>
         ) : (
           <motion.div layout className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
             <AnimatePresence mode="popLayout">
               {filteredItems.map((item) => (
-                <motion.div
+                <motion.button
+                  type="button"
                   key={item.id}
                   layout
                   initial={{ opacity: 0, y: 20 }}
@@ -208,24 +257,26 @@ const Gallery = () => {
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.35 }}
                   onClick={() => setSelectedImage(item)}
-                  className="break-inside-avoid group relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-800/80 cursor-pointer hover:border-slate-700 transition-all shadow-lg"
+                  aria-label={`Open ${item.title}`}
+                  className="block w-full p-0 text-left break-inside-avoid group relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-800/80 cursor-pointer hover:border-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 transition-all shadow-lg"
                 >
                   <img
                     src={item.previewImg}
                     alt={item.alt}
                     loading="lazy"
-                    className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                    style={item.aspectRatio ? { aspectRatio: item.aspectRatio } : undefined}
+                    className="w-full h-auto object-cover bg-slate-800 group-hover:scale-105 transition-transform duration-700 ease-out"
                   />
 
                   {/* Gradient Overlay & Details */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 md:p-6">
                     <span className="text-[10px] font-mono text-blue-400 uppercase tracking-widest mb-1 flex items-center gap-1.5">
                       {item.category === "photography" ? <FaCamera /> : <FaSliders />}
                       {item.category === "3d" ? "3D Render" : "Photograph"}
                     </span>
                     <h3 className="text-lg font-bold text-white tracking-tight">{item.title}</h3>
                   </div>
-                </motion.div>
+                </motion.button>
               ))}
             </AnimatePresence>
           </motion.div>
@@ -239,6 +290,9 @@ const Gallery = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelectedImage(null)}
+              role="dialog"
+              aria-modal="true"
+              aria-label={selectedImage.title}
               className="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex flex-col items-center justify-between p-4 md:p-8 select-none"
             >
               {/* Lightbox Header Bar */}
@@ -250,9 +304,15 @@ const Gallery = () => {
                   <span className="text-sm font-medium text-slate-300 hidden sm:inline">
                     {selectedImage.title}
                   </span>
+                  {position > 0 && (
+                    <span className="text-xs font-mono text-slate-500 tabular-nums" aria-label={`Photo ${position} of ${filteredItems.length}`}>
+                      {position} / {filteredItems.length}
+                    </span>
+                  )}
                 </div>
 
                 <button
+                  ref={closeRef}
                   onClick={() => setSelectedImage(null)}
                   className="text-slate-400 hover:text-white bg-slate-900 border border-slate-800 hover:border-slate-700 p-3 rounded-full transition-all text-base"
                   aria-label="Close lightbox"
@@ -309,8 +369,14 @@ const Gallery = () => {
                     }`}
                   />
 
+                  {highResFailed && (
+                    <p role="status" className="absolute inset-x-0 bottom-3 z-10 mx-auto w-fit rounded-full bg-slate-900/90 px-4 py-1.5 text-xs text-slate-300">
+                      The full-size photo couldn&apos;t be loaded
+                    </p>
+                  )}
+
                   {/* Spinner */}
-                  {!isHighResLoaded && (
+                  {!isHighResLoaded && !highResFailed && (
                     <div className="absolute inset-0 flex items-center justify-center z-10">
                       <div className="w-8 h-8 border-2 border-slate-700 border-t-blue-500 rounded-full animate-spin" />
                     </div>
@@ -321,6 +387,7 @@ const Gallery = () => {
                     src={selectedImage.img}
                     alt={selectedImage.alt}
                     onLoad={() => setIsHighResLoaded(true)}
+                    onError={() => setHighResFailed(true)}
                     style={{
                       transformOrigin: `${zoomOrigin.x} ${zoomOrigin.y}`,
                     }}
