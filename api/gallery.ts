@@ -58,8 +58,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           ? model
           : `${make} ${model}`;
 
+        // Width and height let the page reserve each photo's space before it loads. Sideways orientations (5 to 8) swap them.
+        const sideways = Number(exif.orientation) >= 5 && Number(exif.orientation) <= 8;
+        const width = sideways ? exif.exifImageHeight : exif.exifImageWidth;
+        const height = sideways ? exif.exifImageWidth : exif.exifImageHeight;
+
         return {
           id: baseAsset.id,
+          takenAt: exif.dateTimeOriginal || assetDetail.fileCreatedAt || baseAsset.fileCreatedAt || null,
+          aspectRatio: width && height ? `${width} / ${height}` : undefined,
           previewImg: `/api/image?id=${baseAsset.id}&size=preview`,
           img: `/api/image?id=${baseAsset.id}&size=original`,
           alt: exif.description || baseAsset.originalFileName || "Gallery photo",
@@ -81,6 +88,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       })
     );
 
+    // Newest first, so new photos show at the top.
+    formattedAssets.sort((a: { takenAt: string | null }, b: { takenAt: string | null }) =>
+      (Date.parse(b.takenAt ?? "") || 0) - (Date.parse(a.takenAt ?? "") || 0)
+    );
+
+    // The photos rarely change, and this makes one request per photo to Immich, so let Vercel keep the answer for a few minutes.
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
     return res.status(200).json(formattedAssets);
   } catch (error: any) {
     return res.status(500).json({ error: error.message });
