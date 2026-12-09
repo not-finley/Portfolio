@@ -21,9 +21,8 @@ const PastExperience: React.FC = () => {
       url: "https://carta.com/",
       domain: "carta.com",
       duration: "Fall 2026",
-      description: "Incoming Software Engineer Intern on the LLC Cap Table team. Excited to build core financial infrastructure, scalable APIs, and data models that enable LLC entities to manage equity ownership.",
-      tags: ["FinTech", "Backend", "Full Stack", "Distributed Systems"],
-      isIncoming: true
+      description: "Merged 80 pull requests on the Transactions & Tax team, spanning equity liquidity and tax flows and the LLC Cap Table migration pipeline, from data-integrity fixes and API validation to health checks and CLI tooling. Built an interactive domain map with recorded workflow walkthroughs, and a full-stack co-op onboarding hub with Claude plugins for mentors and admins.",
+      tags: ["FinTech", "Backend", "Full Stack", "Developer Tooling", "AI Tooling"]
     },
     {      
       title: "Software Engineer Intern", 
