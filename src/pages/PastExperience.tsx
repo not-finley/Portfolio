@@ -21,7 +21,7 @@ const PastExperience: React.FC = () => {
       url: "https://carta.com/",
       domain: "carta.com",
       duration: "Fall 2026",
-      description: "Merged 80 pull requests on the Transactions & Tax team, spanning equity liquidity and tax flows and the LLC Cap Table migration pipeline, from data-integrity fixes and API validation to health checks and CLI tooling. Built an interactive domain map with recorded workflow walkthroughs, and a full-stack co-op onboarding hub with Claude plugins for mentors and admins.",
+      description: "Merged 200+ pull requests on the Transactions & Tax team, spanning equity liquidity and tax flows and the LLC Cap Table migration pipeline, from data-integrity fixes and API validation to health checks and CLI tooling. Built an interactive domain map with recorded workflow walkthroughs, and a full-stack co-op onboarding hub with Claude plugins for mentors and admins.",
       tags: ["FinTech", "Backend", "Full Stack", "Developer Tooling", "AI Tooling"]
     },
     {      
