@@ -21,8 +21,8 @@ const PastExperience: React.FC = () => {
       url: "https://carta.com/",
       domain: "carta.com",
       duration: "Fall 2026",
-      description: "Merged 200+ pull requests on the Transactions & Tax team, spanning equity liquidity and tax flows and the LLC Cap Table migration pipeline, from data-integrity fixes and API validation to health checks and CLI tooling. Built an interactive domain map with recorded workflow walkthroughs, and a full-stack co-op onboarding hub with Claude plugins for mentors and admins.",
-      tags: ["FinTech", "Backend", "Full Stack", "Developer Tooling", "AI Tooling"]
+      description: "Merged 300+ pull requests across the LLC Cap Table migration pipeline and the Transactions team, from data-integrity fixes and API validation to production bug fixes and query optimizations that cut option-grant list queries from 81 to 38 per grant. Built an interactive Transactions & Tax domain map with ~45 recorded workflow walkthroughs, a Braintrust eval and reusable agent-eval plugin for a tender-offer on-call agent, and a full-stack co-op onboarding hub with Claude plugins for mentors and admins.",
+      tags: ["FinTech", "Backend", "Full Stack", "Performance", "Developer Tooling", "AI Evals"]
     },
     {      
       title: "Software Engineer Intern", 
